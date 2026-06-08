@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA ATN - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'ia' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">IA ATN</div>
+                <h1>IA ATN</h1>
+                <p>Insights automáticos e apoio de decisão para sua operação.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <section class="stats-row">
+            <article class="mini-stat-card"><span>Taxa de pendência</span><strong>{{ taxa_pendencia }}%</strong><small>Orçamentos com atenção</small></article>
+            <article class="mini-stat-card"><span>Chamados abertos</span><strong>{{ contexto.chamados_abertos }}</strong><small>Fila atual do suporte</small></article>
+            <article class="mini-stat-card"><span>Orçamentos pendentes</span><strong>{{ contexto.orcamentos_pendentes }}</strong><small>Propostas aguardando retorno</small></article>
+            <article class="mini-stat-card"><span>Saldo</span><strong>R$ {{ '%.2f'|format(contexto.saldo|float) }}</strong><small>Resultado financeiro</small></article>
+        </section>
+
+        <section class="dashboard-bottom-grid">
+            <article class="admin-surface">
+                <h3>Resumo automático</h3>
+                <p class="lead-copy">O sistema possui {{ contexto.total_clientes }} clientes, {{ contexto.total_chamados }} chamados e {{ contexto.total_orcamentos }} orçamentos. A IA recomenda priorizar {{ contexto.chamados_abertos }} chamados abertos e {{ contexto.orcamentos_pendentes }} orçamentos pendentes.</p>
+                <div class="summary-card-grid compact-grid">
+                    <div class="summary-data-card"><span>Clientes</span><strong>{{ contexto.total_clientes }}</strong></div>
+                    <div class="summary-data-card"><span>Chamados</span><strong>{{ contexto.total_chamados }}</strong></div>
+                    <div class="summary-data-card"><span>Orçamentos</span><strong>{{ contexto.total_orcamentos }}</strong></div>
+                    <div class="summary-data-card"><span>Saldo</span><strong>R$ {{ '%.2f'|format(contexto.saldo|float) }}</strong></div>
+                </div>
+                <div class="chip-row">
+                    <button type="button" data-pergunta="Gere um resumo executivo do dia para o gestor">Resumo executivo</button>
+                    <button type="button" data-pergunta="Analise o estoque e diga o que devo revisar">Analisar estoque</button>
+                    <button type="button" data-pergunta="Quais chamados devo priorizar hoje?">Analisar chamados</button>
+                    <button type="button" data-pergunta="Como está o financeiro?">Resumo financeiro</button>
+                    <button type="button" data-pergunta="Quais orçamentos precisam de atenção?">Orçamentos</button>
+                    <button type="button" data-pergunta="Como defender esse projeto na apresentação da faculdade?">Apresentação</button>
+                </div>
+            </article>
+            <article class="admin-surface chat-surface">
+                <div class="chat-header">
+                    <div>
+                        <h3>Assistente inteligente</h3>
+                        <p>Pergunte sobre clientes, chamados, financeiro ou estoque.</p>
+                    </div>
+                    <small class="online-badge">Online</small>
+                </div>
+                <div id="iaMensagens" class="ia-mensagens">
+                    <div class="ia-msg bot">Olá! Sou a IA da ATN. Posso analisar os dados do sistema e sugerir prioridades para sua equipe.</div>
+                </div>
+                <form id="iaForm" class="ia-form modern-chat-form">
+                    <input id="iaPergunta" type="text" placeholder="Ex: O que devo priorizar hoje?" autocomplete="off" required>
+                    <button type="submit">Enviar</button>
+                </form>
+            </article>
+        </section>
+
+        <section class="dashboard-bottom-grid">
+            <article class="admin-surface fixed-chart-card">
+                <h3>Status dos chamados</h3>
+                {% if chamados_status %}<canvas id="graficoChamadosStatusIA"></canvas>{% else %}<p class="empty-text">Sem dados.</p>{% endif %}
+            </article>
+            <article class="admin-surface fixed-chart-card">
+                <h3>Serviços mais solicitados</h3>
+                {% if servicos_mais_pedidos %}<canvas id="graficoServicosIA"></canvas>{% else %}<p class="empty-text">Sem dados.</p>{% endif %}
+            </article>
+        </section>
+    </main>
+</section>
+
+<script>
+const form = document.getElementById('iaForm');
+const input = document.getElementById('iaPergunta');
+const mensagens = document.getElementById('iaMensagens');
+const botoes = document.querySelectorAll('[data-pergunta]');
+
+function adicionarMensagem(texto, tipo) {
+    const div = document.createElement('div');
+    div.className = `ia-msg ${tipo}`;
+    div.textContent = texto;
+    mensagens.appendChild(div);
+    mensagens.scrollTop = mensagens.scrollHeight;
+}
+
+async function perguntarIA(pergunta) {
+    adicionarMensagem(pergunta, 'user');
+    input.value = '';
+    try {
+        const resposta = await fetch('/admin/ia/perguntar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pergunta })
+        });
+        const dados = await resposta.json();
+        adicionarMensagem(dados.resposta || 'Não consegui responder agora.', 'bot');
+    } catch (erro) {
+        adicionarMensagem('Erro ao consultar a IA.', 'bot');
+    }
+}
+
+form.addEventListener('submit', function(evento) {
+    evento.preventDefault();
+    const pergunta = input.value.trim();
+    if (pergunta) perguntarIA(pergunta);
+});
+
+botoes.forEach(botao => botao.addEventListener('click', () => perguntarIA(botao.dataset.pergunta)));
+
+const chamadosStatus = {{ chamados_status|tojson }};
+const servicosMaisPedidos = {{ servicos_mais_pedidos|tojson }};
+
+if (document.getElementById('graficoChamadosStatusIA')) {
+    new Chart(document.getElementById('graficoChamadosStatusIA'), {
+        type: 'doughnut',
+        data: { labels: chamadosStatus.map(item => item[0]), datasets: [{ data: chamadosStatus.map(item => item[1]), backgroundColor: ['#2f7cff','#7eb4ff','#52c88a','#f6c454','#ef656d'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#60759a', font: { family: 'Montserrat', weight: 700 } } } } }
+    });
+}
+
+if (document.getElementById('graficoServicosIA')) {
+    new Chart(document.getElementById('graficoServicosIA'), {
+        type: 'bar',
+        data: { labels: servicosMaisPedidos.map(item => item[0] || 'Não informado'), datasets: [{ data: servicosMaisPedidos.map(item => item[1]), backgroundColor: '#2f7cff', borderRadius: 14, borderSkipped: false }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#60759a' } }, y: { beginAtZero: true, ticks: { precision: 0, color: '#60759a' }, grid: { color: 'rgba(10,27,69,0.08)' } } } }
+    });
+}
+</script>
+</body>
+</html>

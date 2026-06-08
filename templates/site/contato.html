@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contato - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="site-body page-clean contact-page">
+{% set active_page = 'contato' %}
+<header class="site-header">
+    <a href="/" class="site-logo" aria-label="Página inicial ATN">
+        <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN Consultoria & Tecnologia">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Menu principal">
+        <a class="{{ 'active' if active_page == 'servicos' else '' }}" href="/servicos">Serviços</a>
+        <a class="{{ 'active' if active_page == 'solucoes' else '' }}" href="/suporte">Soluções</a>
+        <a class="{{ 'active' if active_page == 'contato' else '' }}" href="/contato">Contato</a>
+        <a class="{{ 'active' if active_page == 'login' else '' }}" href="/login">Login</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/orcamento" class="btn-header">Solicitar Orçamento <span>→</span></a>
+    </div>
+</header>
+
+<main class="page-main contact-main">
+    <section class="page-title-block">
+        <h1>Fale com a ATN</h1>
+        <p>Estamos prontos para ajudar sua empresa<br>a crescer com tecnologia.</p>
+    </section>
+
+    <section class="contact-layout">
+        <aside class="contact-info-panel">
+            <div class="contact-info-item">
+                <span>⌖</span>
+                <div><strong>Endereço</strong><p>Rua das Tecnologias, 123<br>Centro - São Paulo/SP</p></div>
+            </div>
+            <div class="contact-info-item">
+                <span>⌕</span>
+                <div><strong>Telefone</strong><p>(11) 99999-9999</p></div>
+            </div>
+            <div class="contact-info-item">
+                <span>✉</span>
+                <div><strong>E-mail</strong><p>contato@atn.com.br</p></div>
+            </div>
+            <div class="contact-info-item">
+                <span>◷</span>
+                <div><strong>Horário de Atendimento</strong><p>Segunda a Sexta: 08h às 18h</p></div>
+            </div>
+            <div class="social-row">
+                <strong>Siga nossas redes</strong>
+                <div><span>●</span><span>in</span><span>◎</span></div>
+            </div>
+        </aside>
+
+        <div class="site-flash-area">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, texto in mensagens %}
+                        <div class="site-flash {{ categoria }}">{{ texto }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div class="contact-card">
+            <form class="contact-form" action="/contato" method="POST">
+                <input type="text" name="nome" placeholder="Nome completo" required>
+                <input type="email" name="email" placeholder="E-mail" required>
+                <input type="text" name="telefone" placeholder="Telefone">
+                <input type="text" name="assunto" placeholder="Assunto">
+                <textarea name="mensagem" placeholder="Mensagem" required></textarea>
+                <button type="submit">Enviar mensagem</button>
+            </form>
+        </div>
+        <div class="contact-dots"></div>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

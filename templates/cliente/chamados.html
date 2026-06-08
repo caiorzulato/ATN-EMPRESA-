@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Chamados - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'chamados' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Meus Chamados</p>
+                <h1>Meus Chamados</h1>
+            </div>
+            <div class="toolbar-actions">
+                <div class="search-chip">Buscar chamados</div>
+                <a href="/abrir-chamado" class="toolbar-link">Filtro ▾</a>
+            </div>
+        </header>
+
+        <section class="portal-panel table-panel">
+            {% if chamados %}
+            <div class="portal-table-wrap">
+                <table class="portal-table full-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Título</th>
+                            <th>Status</th>
+                            <th>Prioridade</th>
+                            <th>Abertura</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for chamado in chamados %}
+                        <tr>
+                            <td>#{{ chamado[0] }}</td>
+                            <td>{{ chamado[1] }}</td>
+                            <td><span class="status {{ chamado[4]|lower|replace(' ', '-') }}">{{ chamado[4] }}</span></td>
+                            <td><span class="priority priority-{{ chamado[3]|lower|replace('á','a')|replace('é','e')|replace('ê','e') }}">{{ chamado[3] }}</span></td>
+                            <td>{{ chamado[5].strftime('%d/%m/%Y') if chamado[5] else '' }}</td>
+                            <td><a href="/cliente/chamado/{{ chamado[0] }}" class="table-link">Ver</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-footer-link"><a href="/cliente/chamados">Carregar mais</a></div>
+            {% else %}
+            <p class="portal-empty">Você ainda não abriu nenhum chamado.</p>
+            {% endif %}
+        </section>
+    </main>
+</section>
+</body>
+</html>

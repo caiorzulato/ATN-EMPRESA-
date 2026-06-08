@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATN - Consultoria & Tecnologia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="site-body home-page">
+{% set active_page = 'home' %}
+<header class="site-header">
+    <a href="/" class="site-logo" aria-label="Página inicial ATN">
+        <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN Consultoria & Tecnologia">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Menu principal">
+        <a class="{{ 'active' if active_page == 'servicos' else '' }}" href="/servicos">Serviços</a>
+        <a class="{{ 'active' if active_page == 'solucoes' else '' }}" href="/suporte">Soluções</a>
+        <a class="{{ 'active' if active_page == 'contato' else '' }}" href="/contato">Contato</a>
+        <a class="{{ 'active' if active_page == 'login' else '' }}" href="/login">Login</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/orcamento" class="btn-header">Solicitar Orçamento <span>→</span></a>
+    </div>
+</header>
+
+<main>
+    <section class="home-hero">
+        <div class="hero-content">
+            <span class="hero-badge">ATN CONSULTORIA &amp; TECNOLOGIA</span>
+            <h1>Tecnologia <span>inteligente.</span><br>Resultados <span>reais.</span></h1>
+            <p>Soluções completas em TI para impulsionar sua empresa com segurança, eficiência e inovação.</p>
+            <div class="hero-actions">
+                <a class="primary-btn" href="/orcamento">Solicitar Orçamento</a>
+                <a class="ghost-btn" href="/contato">Falar com especialista</a>
+            </div>
+        </div>
+
+        <div class="hero-art hero-art-reference" aria-label="Ilustração de tecnologia ATN">
+            <img src="{{ url_for('static', filename='img/hero-home-transparente.png') }}" alt="Infraestrutura em nuvem, segurança e tecnologia da ATN">
+        </div>
+    </section>
+
+    <section class="atn-platform-section">
+        <div class="platform-head">
+            <span class="hero-badge">PLATAFORMA COMPLETA</span>
+            <h2>Mais que estoque: gestão empresarial integrada.</h2>
+            <p>A ATN conecta site, cliente, suporte, orçamento, estoque, financeiro e IA em uma única experiência.</p>
+        </div>
+
+        <div class="platform-modules-grid">
+            <article><span>01</span><strong>Área do Cliente</strong><p>Cliente abre chamado, acompanha status e solicita orçamento.</p></article>
+            <article><span>02</span><strong>Chamados</strong><p>Admin controla atendimento, prioridade e resposta da equipe.</p></article>
+            <article><span>03</span><strong>Orçamentos</strong><p>Solicitações comerciais organizadas por status e serviço.</p></article>
+            <article><span>04</span><strong>Estoque Inteligente</strong><p>Produtos, quantidade, valor estimado e alerta de baixa.</p></article>
+            <article><span>05</span><strong>Financeiro</strong><p>Entradas, saídas e visão do saldo da operação.</p></article>
+            <article><span>06</span><strong>IA ATN</strong><p>Resumo automático e sugestões do que priorizar no sistema.</p></article>
+        </div>
+    </section>
+
+    <section class="feature-strip" id="clientes">
+        <div class="strip-item"><div class="strip-icon">◴</div><span>Atendimento rápido<br>e especializado</span></div>
+        <div class="strip-item"><div class="strip-icon">▣</div><span>Soluções personalizadas<br>para seu negócio</span></div>
+        <div class="strip-item"><div class="strip-icon">◇</div><span>Segurança e<br>confiabilidade</span></div>
+        <div class="strip-item"><div class="strip-icon">♙</div><span>Suporte contínuo<br>e humanizado</span></div>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

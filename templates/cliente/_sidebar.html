@@ -1,0 +1,21 @@
+<aside class="admin-sidebar client-sidebar">
+    <a href="/" class="admin-brand client-brand">
+        <img src="{{ url_for('static', filename='img/logo-atn-fundo-escuro.png') }}" alt="ATN">
+        <div>
+            <strong>ATN</strong>
+            <span>Área do cliente</span>
+        </div>
+    </a>
+
+    <div class="admin-menu-label">Menu cliente</div>
+
+    <nav class="admin-menu client-nav">
+        <a class="{% if active_page == 'inicio' %}active{% endif %}" href="/painel">{{ menu_icon('inicio')|safe }}<span>Início</span></a>
+        <a class="{% if active_page == 'chamados' %}active{% endif %}" href="/cliente/chamados">{{ menu_icon('meus_chamados')|safe }}<span>Meus Chamados</span></a>
+        <a class="{% if active_page == 'abrir' %}active{% endif %}" href="/abrir-chamado">{{ menu_icon('abrir_chamado')|safe }}<span>Abrir Chamado</span></a>
+        <a class="{% if active_page == 'orcamentos' %}active{% endif %}" href="/cliente/orcamento">{{ menu_icon('orcamentos')|safe }}<span>Orçamentos</span></a>
+        <a class="{% if active_page == 'suporte' %}active{% endif %}" href="/cliente/suporte">{{ menu_icon('suporte')|safe }}<span>Central de Suporte</span></a>
+        <a class="{% if active_page == 'perfil' %}active{% endif %}" href="/cliente/perfil">{{ menu_icon('perfil')|safe }}<span>Perfil</span></a>
+        <a class="sair" href="/logout">{{ menu_icon('sair')|safe }}<span>Sair</span></a>
+    </nav>
+</aside>

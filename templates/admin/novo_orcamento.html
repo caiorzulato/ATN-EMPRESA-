@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Orçamento - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'orcamentos' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Orçamentos</div>
+                <h1>Novo Orçamento</h1>
+                <p>Cadastre uma solicitação comercial manualmente.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+        <section class="admin-surface form-surface">
+            <form class="stacked-admin-form" method="POST">
+                <label>Empresa</label>
+                <input type="text" name="empresa" placeholder="Nome da empresa">
+                <label>Nome do contato</label>
+                <input type="text" name="nome" placeholder="Responsável" required>
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="email@empresa.com" required>
+                <label>WhatsApp</label>
+                <input type="text" name="whatsapp" placeholder="(11) 99999-9999">
+                <label>Tipo de serviço</label>
+                <select name="tipo_servico" required>
+                    <option value="">Selecione</option>
+                    <option>Suporte Técnico</option>
+                    <option>Redes e Infraestrutura</option>
+                    <option>Sistemas e Software</option>
+                    <option>Segurança da Informação</option>
+                    <option>Consultoria em TI</option>
+                    <option>Manutenção Preventiva</option>
+                    <option>Outro</option>
+                </select>
+                <label>Valor inicial</label>
+                <input type="number" step="0.01" name="valor" placeholder="0,00">
+                <label>Prazo em dias</label>
+                <input type="number" name="prazo" placeholder="Ex: 10">
+                <label>Descrição</label>
+                <textarea name="descricao" placeholder="Descreva a necessidade do cliente"></textarea>
+                <div class="action-row-end">
+                    <a href="/admin/orcamentos" class="portal-secondary-btn">Cancelar</a>
+                    <button type="submit">Criar orçamento</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</section>
+</body>
+</html>

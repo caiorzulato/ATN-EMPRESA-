@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+<section class="auth-page">
+    <a href="/login" class="auth-back"><span>←</span> Voltar ao login</a>
+
+    <div class="auth-card">
+        <a href="/" class="auth-logo">
+            <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN">
+        </a>
+
+        <h1>Recuperar Senha</h1>
+        <p>Informe seu e-mail para iniciar a recuperação de senha.</p>
+
+        {% if mensagem %}
+            <div class="sucesso-msg">{{ mensagem }}</div>
+        {% endif %}
+
+        <div id="authAlert" class="auth-alert" style="display:none;"></div>
+
+        <form class="auth-form" method="POST" id="recuperarForm" novalidate data-validate="email-only">
+            <div>
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="Digite seu e-mail" autocomplete="email" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;">Enviar solicitação <span>→</span></button>
+        </form>
+
+        <div class="auth-divider"><span></span><small>ou</small><span></span></div>
+        <a href="/login" class="btn-secondary" style="width:100%;">Voltar para entrar</a>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soluções - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="site-body page-clean">
+{% set active_page = 'solucoes' %}
+<header class="site-header">
+    <a href="/" class="site-logo" aria-label="Página inicial ATN">
+        <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN Consultoria & Tecnologia">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Menu principal">
+        <a class="{{ 'active' if active_page == 'servicos' else '' }}" href="/servicos">Serviços</a>
+        <a class="{{ 'active' if active_page == 'solucoes' else '' }}" href="/suporte">Soluções</a>
+        <a class="{{ 'active' if active_page == 'contato' else '' }}" href="/contato">Contato</a>
+        <a class="{{ 'active' if active_page == 'login' else '' }}" href="/login">Login</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/orcamento" class="btn-header">Solicitar Orçamento <span>→</span></a>
+    </div>
+</header>
+
+<main class="page-main">
+    <section class="page-title-block">
+        <h1>Soluções ATN</h1>
+        <p>Tecnologia aplicada para organizar processos, melhorar suporte e proteger sua operação.</p>
+    </section>
+
+    <section class="services-board">
+        <article class="service-card"><div class="service-icon">✓</div><h3>Gestão de Chamados</h3><p>Organização completa de solicitações, status e respostas aos clientes.</p></article>
+        <article class="service-card"><div class="service-icon">☁</div><h3>Cloud e Backup</h3><p>Arquivos seguros, backup recorrente e acesso facilitado para sua equipe.</p></article>
+        <article class="service-card"><div class="service-icon">▣</div><h3>Infraestrutura</h3><p>Rede, computadores, internet e estrutura técnica funcionando melhor.</p></article>
+        <article class="service-card"><div class="service-icon">◇</div><h3>Segurança Digital</h3><p>Controle de acesso, boas práticas, proteção e redução de riscos.</p></article>
+        <article class="service-card"><div class="service-icon">▥</div><h3>Dashboards</h3><p>Indicadores claros para acompanhar clientes, orçamentos e chamados.</p></article>
+        <article class="service-card"><div class="service-icon">↗</div><h3>Performance</h3><p>Melhorias para deixar sua operação mais rápida, estável e profissional.</p></article>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

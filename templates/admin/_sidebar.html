@@ -1,0 +1,24 @@
+<aside class="admin-sidebar">
+    <a href="/" class="admin-brand">
+        <img src="{{ url_for('static', filename='img/logo-atn-fundo-escuro.png') }}" alt="ATN">
+        <div>
+            <strong>ATN</strong>
+            <span>Admin</span>
+        </div>
+    </a>
+
+    <div class="admin-menu-label">Menu admin</div>
+
+    <nav class="admin-menu">
+        <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="/admin">{{ menu_icon('dashboard')|safe }}<span>Dashboard</span></a>
+        <a class="{% if active_page == 'chamados' %}active{% endif %}" href="/admin/chamados">{{ menu_icon('chamados')|safe }}<span>Chamados</span></a>
+        <a class="{% if active_page == 'clientes' %}active{% endif %}" href="/admin/clientes">{{ menu_icon('clientes')|safe }}<span>Clientes</span></a>
+        <a class="{% if active_page == 'orcamentos' %}active{% endif %}" href="/admin/orcamentos">{{ menu_icon('orcamentos')|safe }}<span>Orçamentos</span></a>
+        <a class="{% if active_page == 'estoque' %}active{% endif %}" href="/admin/estoque">{{ menu_icon('estoque')|safe }}<span>Estoque</span></a>
+        <a class="{% if active_page == 'financeiro' %}active{% endif %}" href="/admin/financeiro">{{ menu_icon('financeiro')|safe }}<span>Financeiro</span></a>
+        <a class="{% if active_page == 'ia' %}active{% endif %}" href="/admin/ia">{{ menu_icon('ia')|safe }}<span>IA ATN</span></a>
+        <a class="{% if active_page == 'usuarios' %}active{% endif %}" href="/admin/usuarios">{{ menu_icon('usuarios')|safe }}<span>Usuários</span></a>
+        <a class="{% if active_page == 'configuracoes' %}active{% endif %}" href="/admin/configuracoes">{{ menu_icon('configuracoes')|safe }}<span>Configurações</span></a>
+        <a class="sair" href="/logout">{{ menu_icon('sair')|safe }}<span>Sair</span></a>
+    </nav>
+</aside>

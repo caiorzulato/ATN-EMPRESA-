@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard IA - ATN</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<section class="admin-layout">
+
+    <aside class="admin-sidebar">
+        <a href="/" class="admin-logo">
+            <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN">
+        </a>
+
+        <nav class="admin-menu">
+            <a href="/admin">Dashboard</a>
+            <a class="active" href="/admin/ia">IA ATN</a>
+            <a href="/admin/chamados">Chamados</a>
+            <a href="/admin/clientes">Clientes</a>
+            <a href="/admin/orcamentos">Orçamentos</a>
+            <a href="/admin/estoque">Estoque</a>
+            <a href="/admin/usuarios">Usuários</a>
+            <a href="/admin/financeiro">Financeiro</a>
+            <a href="/admin/configuracoes">Configurações</a>
+            <a class="sair" href="/logout">Sair</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+
+        <div class="admin-top">
+            <div>
+                <h1>Dashboard Inteligente</h1>
+                <p>Indicadores estratégicos com visão comercial, suporte e financeiro.</p>
+            </div>
+
+            <a href="/admin/ia" class="btn-primary">Abrir IA</a>
+        </div>
+
+        <div class="admin-cards dashboard-ia-cards">
+            <div class="admin-card destaque-card">
+                <div class="card-icon">📊</div>
+                <span>Taxa de Pendência</span>
+                <h2>{{ taxa_pendencia }}%</h2>
+                <p>Orçamentos novos ou em análise</p>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">🧾</div>
+                <span>Orçamentos Pendentes</span>
+                <h2>{{ orcamentos_pendentes }}</h2>
+                <p>Precisam de resposta</p>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">⚠️</div>
+                <span>Chamados Abertos</span>
+                <h2>{{ chamados_abertos }}</h2>
+                <p>Prioridade de suporte</p>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-icon">💰</div>
+                <span>Saldo</span>
+                <h2>R$ {{ '%.2f'|format(saldo) }}</h2>
+                <p>Entradas menos saídas</p>
+            </div>
+        </div>
+
+        <div class="admin-panel insight-panel">
+            <h3>Resumo automático</h3>
+            <p>
+                O sistema possui {{ total_clientes }} clientes, {{ total_chamados }} chamados e {{ total_orcamentos }} orçamentos.
+                A prioridade operacional é acompanhar {{ chamados_abertos }} chamados abertos e {{ orcamentos_pendentes }} orçamentos pendentes.
+            </p>
+        </div>
+
+        <div class="admin-grid chart-grid">
+            <div class="admin-panel dashboard-chart-card">
+                <h3>Status dos Chamados</h3>
+                {% if chamados_status %}
+                    <canvas id="graficoChamadosStatusIA"></canvas>
+                {% else %}
+                    <p class="empty-text">Sem chamados para análise.</p>
+                {% endif %}
+            </div>
+
+            <div class="admin-panel dashboard-chart-card">
+                <h3>Status dos Orçamentos</h3>
+                {% if orcamentos_status %}
+                    <canvas id="graficoOrcamentosStatusIA"></canvas>
+                {% else %}
+                    <p class="empty-text">Sem orçamentos para análise.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="admin-grid chart-grid">
+            <div class="admin-panel dashboard-chart-card">
+                <h3>Serviços Mais Solicitados</h3>
+                {% if servicos_mais_pedidos %}
+                    <canvas id="graficoServicosIA"></canvas>
+                {% else %}
+                    <p class="empty-text">Sem serviços cadastrados.</p>
+                {% endif %}
+            </div>
+
+            <div class="admin-panel dashboard-chart-card">
+                <h3>Evolução: Chamados x Orçamentos</h3>
+                {% if chamados_por_dia or orcamentos_por_dia %}
+                    <canvas id="graficoEvolucaoIA"></canvas>
+                {% else %}
+                    <p class="empty-text">Sem dados recentes para comparar.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+</section>
+
+<script>
+    const chamadosStatusIA = {{ chamados_status|tojson }};
+    const orcamentosStatusIA = {{ orcamentos_status|tojson }};
+    const servicosIA = {{ servicos_mais_pedidos|tojson }};
+    const chamadosDiaIA = {{ chamados_por_dia|tojson }};
+    const orcamentosDiaIA = {{ orcamentos_por_dia|tojson }};
+
+    const opcoesIA = {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' }, beginAtZero: true }
+        }
+    };
+
+    if (document.getElementById('graficoChamadosStatusIA')) {
+        new Chart(document.getElementById('graficoChamadosStatusIA'), {
+            type: 'bar',
+            data: {
+                labels: chamadosStatusIA.map(item => item[0]),
+                datasets: [{ label: 'Chamados', data: chamadosStatusIA.map(item => item[1]), backgroundColor: 'rgba(47,124,255,0.7)', borderColor: '#2f7cff', borderWidth: 1, borderRadius: 10 }]
+            },
+            options: opcoesIA
+        });
+    }
+
+    if (document.getElementById('graficoOrcamentosStatusIA')) {
+        new Chart(document.getElementById('graficoOrcamentosStatusIA'), {
+            type: 'doughnut',
+            data: {
+                labels: orcamentosStatusIA.map(item => item[0]),
+                datasets: [{ label: 'Orçamentos', data: orcamentosStatusIA.map(item => item[1]), backgroundColor: ['rgba(47,124,255,0.75)','rgba(34,197,94,0.75)','rgba(245,158,11,0.75)','rgba(239,68,68,0.75)'], borderColor: 'rgba(7,18,37,1)', borderWidth: 2 }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } }
+        });
+    }
+
+    if (document.getElementById('graficoServicosIA')) {
+        new Chart(document.getElementById('graficoServicosIA'), {
+            type: 'bar',
+            data: {
+                labels: servicosIA.map(item => item[0] || 'Não informado'),
+                datasets: [{ label: 'Solicitações', data: servicosIA.map(item => item[1]), backgroundColor: 'rgba(34,197,94,0.7)', borderColor: '#22c55e', borderWidth: 1, borderRadius: 10 }]
+            },
+            options: opcoesIA
+        });
+    }
+
+    if (document.getElementById('graficoEvolucaoIA')) {
+        const todosDias = [...new Set([...chamadosDiaIA.map(i => i[0]), ...orcamentosDiaIA.map(i => i[0])])];
+        const valorPorDia = (lista, dia) => {
+            const item = lista.find(i => i[0] === dia);
+            return item ? item[1] : 0;
+        };
+
+        new Chart(document.getElementById('graficoEvolucaoIA'), {
+            type: 'line',
+            data: {
+                labels: todosDias,
+                datasets: [
+                    { label: 'Chamados', data: todosDias.map(dia => valorPorDia(chamadosDiaIA, dia)), borderColor: '#2f7cff', backgroundColor: 'rgba(47,124,255,0.15)', fill: true, tension: 0.35 },
+                    { label: 'Orçamentos', data: todosDias.map(dia => valorPorDia(orcamentosDiaIA, dia)), borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.12)', fill: true, tension: 0.35 }
+                ]
+            },
+            options: opcoesIA
+        });
+    }
+</script>
+
+</body>
+</html>

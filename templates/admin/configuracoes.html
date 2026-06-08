@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'configuracoes' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Configurações</div>
+                <h1>Configurações</h1>
+                <p>Ajustes gerais do sistema administrativo.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        {% if mensagem %}
+            <div class="flash-area"><div class="flash-msg success">{{ mensagem }}</div></div>
+        {% endif %}
+
+        <section class="dashboard-bottom-grid">
+            <article class="admin-surface">
+                <h3>Status do ambiente</h3>
+                <div class="summary-card-grid">
+                    <div class="summary-data-card"><span>Sistema</span><strong>Online</strong></div>
+                    <div class="summary-data-card"><span>Banco</span><strong>Conectado</strong></div>
+                    <div class="summary-data-card"><span>Versão</span><strong>ATN Pro</strong></div>
+                    <div class="summary-data-card"><span>Backups</span><strong>Ativos</strong></div>
+                    <div class="summary-data-card"><span>Última atualização</span><strong>{{ configuracao[3].strftime("%d/%m/%Y %H:%M") if configuracao and configuracao[3] else "Pendente" }}</strong></div>
+                </div>
+            </article>
+
+            <article class="admin-surface">
+                <h3>Salvar preferências</h3>
+                <form class="stacked-admin-form" method="POST">
+                    <label>Nome da empresa</label>
+                    <input type="text" name="empresa" value="{{ configuracao[0] if configuracao else 'ATN Consultoria & Tecnologia' }}" placeholder="ATN Consultoria & Tecnologia">
+                    <label>E-mail de suporte</label>
+                    <input type="email" name="email" value="{{ configuracao[1] if configuracao else 'suporte@atn.com.br' }}" placeholder="suporte@atn.com.br">
+                    <label>Modo do sistema</label>
+                    <select name="modo">
+                        <option value="online" {% if configuracao and configuracao[2] == "online" %}selected{% endif %}>Sistema Online</option>
+                        <option value="manutencao" {% if configuracao and configuracao[2] == "manutencao" %}selected{% endif %}>Manutenção</option>
+                    </select>
+                    <div class="action-row-end">
+                        <button type="submit">Salvar configurações</button>
+                    </div>
+                </form>
+            </article>
+        </section>
+    </main>
+</section>
+</body>
+</html>

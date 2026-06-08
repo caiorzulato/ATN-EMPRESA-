@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Orçamento - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'orcamentos' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Orçamentos</div>
+                <h1>Detalhes do orçamento</h1>
+                <p>Visualize e atualize a proposta comercial.</p>
+            </div>
+            <div class="header-toolbar">
+                <a href="/admin/orcamentos" class="tool-btn">Voltar</a>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <section class="details-layout-admin">
+            <article class="admin-surface">
+                <h3>Resumo</h3>
+                <div class="summary-card-grid">
+                    <div class="summary-data-card"><span>Descrição</span><strong>{{ orcamento[5] }}</strong></div>
+                    <div class="summary-data-card"><span>Status</span><strong>{{ orcamento[6] }}</strong></div>
+                    <div class="summary-data-card"><span>Valor</span><strong>{% if orcamento[8] %}R$ {{ '%.2f'|format(orcamento[8]|float) }}{% else %}A definir{% endif %}</strong></div>
+                    <div class="summary-data-card"><span>Prazo</span><strong>{% if orcamento[9] %}{{ orcamento[9] }} dias{% else %}A definir{% endif %}</strong></div>
+                </div>
+                <div class="premium-detail-grid stacked">
+                    <div><strong>Empresa</strong><p>{{ orcamento[1] or 'Não informado' }}</p></div>
+                    <div><strong>Responsável</strong><p>{{ orcamento[2] }}</p></div>
+                    <div><strong>E-mail</strong><p>{{ orcamento[3] }}</p></div>
+                    <div><strong>WhatsApp</strong><p>{{ orcamento[4] or 'Não informado' }}</p></div>
+                    <div class="wide"><strong>Descrição do cliente</strong><p>{{ orcamento[11] or 'Sem descrição' }}</p></div>
+                </div>
+            </article>
+
+            <article class="admin-surface">
+                <h3>Atualizar proposta</h3>
+                <form class="stacked-admin-form" action="/admin/orcamento/{{ orcamento[0] }}/status" method="POST">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="Novo" {% if orcamento[6] == 'Novo' %}selected{% endif %}>Novo</option>
+                        <option value="Em análise" {% if orcamento[6] == 'Em análise' %}selected{% endif %}>Em análise</option>
+                        <option value="Aprovado" {% if orcamento[6] == 'Aprovado' %}selected{% endif %}>Aprovado</option>
+                        <option value="Recusado" {% if orcamento[6] == 'Recusado' %}selected{% endif %}>Recusado</option>
+                    </select>
+
+                    <label>Valor do orçamento</label>
+                    <input type="number" step="0.01" name="valor" value="{{ orcamento[8] or '' }}" placeholder="Ex: 3500.00">
+
+                    <label>Prazo em dias</label>
+                    <input type="number" name="prazo" min="0" value="{{ orcamento[9] or '' }}" placeholder="Ex: 10">
+
+                    <label>Observação interna / resposta</label>
+                    <textarea name="observacao" placeholder="Escreva a proposta, observações e resposta ao cliente.">{{ orcamento[10] or '' }}</textarea>
+
+                    <div class="action-row-end">
+                        <button type="submit">Salvar orçamento</button>
+                        <button type="submit" formaction="/admin/orcamento/{{ orcamento[0] }}/excluir" formmethod="POST" class="btn-excluir" onclick="return confirm('Excluir este orçamento?')">Excluir orçamento</button>
+                    </div>
+                </form>
+            </article>
+        </section>
+    </main>
+</section>
+</body>
+</html>

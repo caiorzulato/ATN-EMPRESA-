@@ -1,0 +1,4 @@
+Flask==.3
+flask-mysqldb==2.0.0
+Werkzeug==.3
+mysqlclient==2.2.4

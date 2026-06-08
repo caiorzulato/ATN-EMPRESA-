@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'financeiro' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Financeiro</div>
+                <h1>Financeiro</h1>
+                <p>Resumo de entradas, saídas e movimentações da operação.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <section class="stats-row">
+            <article class="mini-stat-card success"><span>Entradas</span><strong>R$ {{ '%.2f'|format(entradas|float) }}</strong><small>Receitas registradas</small></article>
+            <article class="mini-stat-card danger"><span>Saídas</span><strong>R$ {{ '%.2f'|format(saidas|float) }}</strong><small>Despesas registradas</small></article>
+            <article class="mini-stat-card"><span>Saldo</span><strong>R$ {{ '%.2f'|format(saldo|float) }}</strong><small>Saldo atual</small></article>
+            <article class="mini-stat-card"><span>Lançamentos</span><strong>{{ movimentacoes|length }}</strong><small>Total de registros</small></article>
+        </section>
+
+        <section class="admin-surface form-surface">
+            <h3>Novo lançamento</h3>
+            <form class="inline-admin-form financeiro-inline" method="POST">
+                <select name="tipo" required>
+                    <option value="entrada">Entrada</option>
+                    <option value="saida">Saída</option>
+                </select>
+                <input type="text" name="descricao" placeholder="Descrição" required>
+                <input type="number" step="0.01" name="valor" placeholder="Valor" required>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+
+        <section class="admin-surface table-surface">
+            <div class="premium-table premium-financeiro-table">
+                <div class="premium-table-head premium-financeiro-head">
+                    <span>ID</span>
+                    <span>Tipo</span>
+                    <span>Descrição</span>
+                    <span>Valor</span>
+                    <span>Data</span>
+                    <span>Ações</span>
+                </div>
+                {% for item in movimentacoes %}
+                <form class="premium-table-row premium-financeiro-row premium-form-row" action="/admin/financeiro/{{ item[0] }}/editar" method="POST">
+                    <span>#{{ item[0] }}</span>
+                    <select name="tipo">
+                        <option value="entrada" {% if item[1] == 'entrada' %}selected{% endif %}>Entrada</option>
+                        <option value="saida" {% if item[1] == 'saida' %}selected{% endif %}>Saída</option>
+                    </select>
+                    <input type="text" name="descricao" value="{{ item[2] }}" required>
+                    <input type="number" step="0.01" name="valor" value="{{ item[3] }}" required>
+                    <span>{{ item[4].strftime('%d/%m/%Y %H:%M') if item[4] else '' }}</span>
+                    <span class="row-actions">
+                        <button type="submit">Salvar</button>
+                        <button type="submit" class="btn-excluir" formaction="/admin/financeiro/{{ item[0] }}/excluir" formmethod="POST" onclick="return confirm('Excluir este lançamento?')">Excluir</button>
+                    </span>
+                </form>
+                {% else %}
+                    <p class="empty-text">Nenhuma movimentação financeira cadastrada.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

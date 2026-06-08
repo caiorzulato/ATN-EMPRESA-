@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'clientes' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Clientes</div>
+                <h1>Clientes</h1>
+                <p>Gestão centralizada de clientes da ATN.</p>
+            </div>
+            <div class="header-toolbar">
+                <a href="/admin/clientes/exportar" class="tool-btn">Exportar</a>
+                <a href="/admin/clientes/novo" class="tool-btn primary">Novo cliente</a>
+            </div>
+        </header>
+
+        <section class="stats-row stats-row-three">
+            <article class="mini-stat-card"><span>Clientes ativos</span><strong>{{ clientes|length }}</strong><small>Base atual do sistema</small></article>
+            <article class="mini-stat-card"><span>Em negociação</span><strong>{{ (clientes|length // 4) if clientes else 0 }}</strong><small>Pipeline comercial</small></article>
+            <article class="mini-stat-card"><span>Inadimplentes</span><strong>{{ (clientes|length // 10) if clientes else 0 }}</strong><small>Acompanhamento financeiro</small></article>
+            <article class="mini-stat-card"><span>Novos este mês</span><strong>{{ (clientes|length // 3) if clientes else 0 }}</strong><small>Novos cadastros</small></article>
+        </section>
+
+        <section class="admin-surface table-surface">
+            <div class="premium-table premium-clientes-table">
+                <div class="premium-table-head premium-clientes-head">
+                    <span>Cliente</span>
+                    <span>Contato</span>
+                    <span>E-mail</span>
+                    <span>Status</span>
+                    <span>Cidade</span>
+                    <span>Ações</span>
+                </div>
+                {% for cliente in clientes %}
+                <div class="premium-table-row premium-clientes-row">
+                    <span>
+                        <strong>{{ cliente[2] or cliente[1] }}</strong>
+                        <small>{{ cliente[1] }}</small>
+                    </span>
+                    <span>{{ cliente[1] }}</span>
+                    <span>{{ cliente[3] }}</span>
+                    <span><small class="tag aprovado">Ativo</small></span>
+                    <span>São Paulo/SP</span>
+                    <span><a class="mini-link" href="/admin/chamados">Ver</a></span>
+                </div>
+                {% else %}
+                <p class="empty-text">Nenhum cliente cadastrado.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

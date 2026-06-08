@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Cliente - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'clientes' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Clientes</div>
+                <h1>Novo Cliente</h1>
+                <p>Cadastre um cliente com acesso ao portal.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+        <section class="admin-surface form-surface">
+            <form class="stacked-admin-form" method="POST">
+                <label>Nome do responsável</label>
+                <input type="text" name="nome" placeholder="Ex: João Silva" required>
+                <label>Empresa</label>
+                <input type="text" name="empresa" placeholder="Ex: Oficina Rocha">
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="cliente@email.com" required>
+                <label>Senha inicial</label>
+                <input type="password" name="senha" placeholder="mínimo 8 caracteres" minlength="8" required>
+                <div class="action-row-end">
+                    <a href="/admin/clientes" class="portal-secondary-btn">Cancelar</a>
+                    <button type="submit">Cadastrar cliente</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</section>
+</body>
+</html>

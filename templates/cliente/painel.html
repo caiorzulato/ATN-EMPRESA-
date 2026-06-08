@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Cliente - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'inicio' %}
+    {% include 'cliente/_sidebar.html' %}
+
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+
+        <header class="portal-head">
+            <div>
+                <h1>Olá, {{ session['usuario_nome'] }}! <span class="wave">👋</span></h1>
+                <p>Bem-vindo ao seu portal do cliente.</p>
+            </div>
+            <small class="portal-last-access">Último acesso: {{ usuario[6].strftime('%d/%m/%Y %H:%M') if usuario and usuario[6] else 'Primeiro acesso' }}</small>
+        </header>
+
+        <section class="portal-stats-grid six-cards">
+            <article class="portal-stat-card"><span>Total de Chamados</span><strong>{{ stats.total_chamados }}</strong><a href="/cliente/chamados">Ver todos</a></article>
+            <article class="portal-stat-card"><span>Abertos</span><strong>{{ stats.abertos }}</strong><a href="/cliente/chamados">Ver todos</a></article>
+            <article class="portal-stat-card"><span>Em Andamento</span><strong>{{ stats.andamento }}</strong><a href="/cliente/chamados">Ver todos</a></article>
+            <article class="portal-stat-card"><span>Finalizados</span><strong>{{ stats.finalizados }}</strong><a href="/cliente/chamados">Ver todos</a></article>
+            <article class="portal-stat-card"><span>Orçamentos</span><strong>{{ stats.orcamentos }}</strong><a href="/cliente/orcamento">Ver todos</a></article>
+            <article class="portal-stat-card"><span>Pendentes</span><strong>{{ stats.orcamentos_pendentes }}</strong><a href="/cliente/orcamento">Ver todos</a></article>
+        </section>
+
+        <section class="portal-insights-grid">
+            <article class="portal-panel chart-panel">
+                <div class="panel-heading"><h3>Chamados por mês</h3></div>
+                <svg class="portal-line-chart" viewBox="0 0 420 180" role="img" aria-label="Gráfico de chamados por mês">
+                    <g stroke="#dbe6f7" stroke-width="1">
+                        <line x1="28" y1="25" x2="28" y2="144"></line>
+                        <line x1="28" y1="144" x2="392" y2="144"></line>
+                        <line x1="88" y1="32" x2="88" y2="144"></line>
+                        <line x1="148" y1="32" x2="148" y2="144"></line>
+                        <line x1="208" y1="32" x2="208" y2="144"></line>
+                        <line x1="268" y1="32" x2="268" y2="144"></line>
+                        <line x1="328" y1="32" x2="328" y2="144"></line>
+                    </g>
+                    <path d="M48 111 C76 104, 90 120, 110 100 C130 80, 158 90, 176 96 C194 101, 214 74, 236 58 C258 41, 286 52, 308 80 C330 106, 356 98, 376 89" fill="none" stroke="#1f6bff" stroke-width="4" stroke-linecap="round"></path>
+                    <g fill="#6f83a8" font-size="12" font-weight="700">
+                        <text x="42" y="164">Jan</text>
+                        <text x="101" y="164">Fev</text>
+                        <text x="161" y="164">Mar</text>
+                        <text x="220" y="164">Abr</text>
+                        <text x="280" y="164">Mai</text>
+                        <text x="339" y="164">Jun</text>
+                        <text x="4" y="145">10</text>
+                        <text x="4" y="105">30</text>
+                        <text x="4" y="65">60</text>
+                        <text x="4" y="25">90</text>
+                    </g>
+                </svg>
+            </article>
+
+            <article class="portal-panel donut-panel">
+                <div class="panel-heading"><h3>Status dos chamados</h3></div>
+                <div class="donut-meta-wrap">
+                    {% set total_status = stats.total_chamados if stats.total_chamados > 0 else 1 %}
+                    <div class="status-donut" style="background: conic-gradient(#1f6bff 0 {{ (stats.abertos / total_status * 100)|round(0) }}%, #b5d5ff {{ (stats.abertos / total_status * 100)|round(0) }}% {{ ((stats.abertos + stats.andamento) / total_status * 100)|round(0) }}%, #7fd98a {{ ((stats.abertos + stats.andamento) / total_status * 100)|round(0) }}% 100%);"></div>
+                    <ul class="donut-legend">
+                        <li><i class="legend-open"></i> Abertos {{ ((stats.abertos / total_status) * 100)|round(0) }}%</li>
+                        <li><i class="legend-progress"></i> Em andamento {{ ((stats.andamento / total_status) * 100)|round(0) }}%</li>
+                        <li><i class="legend-done"></i> Finalizados {{ ((stats.finalizados / total_status) * 100)|round(0) }}%</li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+
+        <section class="portal-panel table-panel">
+            <div class="panel-heading space-between">
+                <h3>Últimos chamados</h3>
+                <a href="/cliente/chamados" class="text-link">Ver todos os chamados</a>
+            </div>
+            {% if chamados_recentes %}
+            <div class="portal-table-wrap">
+                <table class="portal-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Status</th>
+                            <th>Prioridade</th>
+                            <th>Abertura</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for chamado in chamados_recentes %}
+                        <tr>
+                            <td>{{ chamado[1] }}</td>
+                            <td><span class="status {{ chamado[4]|lower|replace(' ', '-') }}">{{ chamado[4] }}</span></td>
+                            <td><span class="priority priority-{{ chamado[3]|lower|replace('á','a')|replace('é','e')|replace('ê','e') }}">{{ chamado[3] }}</span></td>
+                            <td>{{ chamado[5].strftime('%d/%m/%Y') if chamado[5] else '' }}</td>
+                            <td><a href="/cliente/chamado/{{ chamado[0] }}" class="table-link">Ver</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="portal-empty">Você ainda não abriu nenhum chamado.</p>
+            {% endif %}
+        </section>
+    </main>
+</section>
+</body>
+</html>

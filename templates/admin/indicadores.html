@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indicadores ATN - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'indicadores' %}
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+
+        <header class="admin-header-bar indicators-hero">
+            <div>
+                <div class="eyebrow">Business Intelligence ATN</div>
+                <h1>Indicadores Globais</h1>
+                <p>Dados estratégicos da planilha transformados em visão executiva para decisão.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="tool-btn" href="/admin/ia">Analisar com IA</a>
+                <div class="header-user">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="bi-company-card">
+            <div>
+                <span class="bi-label">Empresa monitorada</span>
+                <h2>{{ empresa[0] }}</h2>
+                <p>{{ empresa[3] }}</p>
+            </div>
+            <div class="bi-company-meta">
+                <div><small>País sede</small><strong>{{ empresa[1] }}</strong></div>
+                <div><small>Segmento</small><strong>{{ empresa[2] }}</strong></div>
+                <div><small>Equipe</small><strong>{{ empresa[4] }} funcionários</strong></div>
+                <div><small>Países</small><strong>{{ empresa[5] }} atendidos</strong></div>
+            </div>
+        </section>
+
+        <section class="bi-kpi-grid">
+            <article class="bi-kpi-card">
+                <span>Clientes globais</span>
+                <strong>{{ empresa[6] }}</strong>
+                <small>Base consolidada</small>
+            </article>
+            <article class="bi-kpi-card">
+                <span>Projetos entregues</span>
+                <strong>{{ empresa[7] }}</strong>
+                <small>Operação internacional</small>
+            </article>
+            <article class="bi-kpi-card">
+                <span>Crescimento médio</span>
+                <strong>{{ '%.1f'|format(empresa[8]) }}%</strong>
+                <small>Expansão anual</small>
+            </article>
+            <article class="bi-kpi-card">
+                <span>SLA médio</span>
+                <strong>{{ '%.1f'|format(media_sla) }}%</strong>
+                <small>Qualidade de atendimento</small>
+            </article>
+            <article class="bi-kpi-card">
+                <span>Satisfação</span>
+                <strong>{{ '%.1f'|format(media_satisfacao) }}%</strong>
+                <small>Experiência do cliente</small>
+            </article>
+            <article class="bi-kpi-card">
+                <span>Segurança digital</span>
+                <strong>{{ '%.1f'|format(media_seguranca) }}%</strong>
+                <small>Maturidade de proteção</small>
+            </article>
+        </section>
+
+        <section class="bi-grid">
+            <article class="bi-panel bi-chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Clientes e projetos por mês</h3>
+                        <p>Evolução operacional da ATN.</p>
+                    </div>
+                </div>
+                <canvas id="graficoIndicadoresOperacao"></canvas>
+            </article>
+
+            <article class="bi-panel bi-chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>SLA mensal</h3>
+                        <p>Controle de qualidade do atendimento.</p>
+                    </div>
+                </div>
+                <canvas id="graficoIndicadoresSla"></canvas>
+            </article>
+        </section>
+
+        <section class="bi-grid">
+            <article class="bi-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Resumo financeiro estimado</h3>
+                        <p>Receita simulada por mês com base nos dados da planilha.</p>
+                    </div>
+                </div>
+                <div class="bi-money-card">
+                    <span>Total estimado</span>
+                    <strong>R$ {{ '%.2f'|format(total_receita) }}</strong>
+                    <small>Somatório mensal do módulo de indicadores.</small>
+                </div>
+            </article>
+
+            <article class="bi-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Leitura executiva</h3>
+                        <p>Interpretação rápida para apresentação.</p>
+                    </div>
+                </div>
+                <div class="bi-insight-box">
+                    <strong>Desempenho forte</strong>
+                    <p>A ATN apresenta SLA alto, satisfação elevada e maturidade em segurança. Os dados são bons para defender crescimento, confiabilidade e qualidade operacional.</p>
+                </div>
+                <div class="bi-insight-box soft">
+                    <strong>Próximo passo</strong>
+                    <p>Alimentar a planilha por mês e por cliente para gerar gráficos ainda mais reais no dashboard.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="bi-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Base mensal</h3>
+                    <p>Dados preparados para alimentar dashboards e análise da IA ATN.</p>
+                </div>
+            </div>
+            <div class="portal-table-wrap">
+                <table class="portal-table full-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>Ano</th>
+                            <th>Clientes</th>
+                            <th>Projetos</th>
+                            <th>Receita</th>
+                            <th>SLA</th>
+                            <th>Satisfação</th>
+                            <th>Segurança</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for linha in meses %}
+                        <tr>
+                            <td>{{ linha[0] }}</td>
+                            <td>{{ linha[1] }}</td>
+                            <td>{{ linha[2] }}</td>
+                            <td>{{ linha[3] }}</td>
+                            <td>R$ {{ '%.2f'|format(linha[4]) }}</td>
+                            <td>{{ '%.1f'|format(linha[5]) }}%</td>
+                            <td>{{ '%.1f'|format(linha[6]) }}%</td>
+                            <td>{{ '%.1f'|format(linha[7]) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</section>
+
+<script>
+const labelsMeses = {{ labels_meses|tojson }};
+const clientesMes = {{ clientes_mes|tojson }};
+const projetosMes = {{ projetos_mes|tojson }};
+const receitaMes = {{ receita_mes|tojson }};
+const slaMes = {{ sla_mes|tojson }};
+
+const chartBaseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: { labels: { color: '#6078a6', font: { weight: '700' } } }
+    },
+    scales: {
+        x: { ticks: { color: '#6078a6' }, grid: { color: 'rgba(13,37,88,.06)' } },
+        y: { ticks: { color: '#6078a6' }, grid: { color: 'rgba(13,37,88,.08)' }, beginAtZero: true }
+    }
+};
+
+if (document.getElementById('graficoIndicadoresOperacao')) {
+    new Chart(document.getElementById('graficoIndicadoresOperacao'), {
+        type: 'line',
+        data: {
+            labels: labelsMeses,
+            datasets: [
+                { label: 'Clientes', data: clientesMes, borderWidth: 4, tension: .38 },
+                { label: 'Projetos', data: projetosMes, borderWidth: 4, tension: .38 }
+            ]
+        },
+        options: chartBaseOptions
+    });
+}
+
+if (document.getElementById('graficoIndicadoresSla')) {
+    new Chart(document.getElementById('graficoIndicadoresSla'), {
+        type: 'bar',
+        data: {
+            labels: labelsMeses,
+            datasets: [
+                { label: 'SLA %', data: slaMes, borderWidth: 0 }
+            ]
+        },
+        options: chartBaseOptions
+    });
+}
+</script>
+</body>
+</html>

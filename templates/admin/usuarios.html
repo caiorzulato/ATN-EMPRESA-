@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuários - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'usuarios' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Usuários</div>
+                <h1>Usuários</h1>
+                <p>Controle de acesso e permissões do sistema.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <section class="admin-surface table-surface">
+            <div class="premium-table premium-usuarios-table">
+                <div class="premium-table-head premium-usuarios-head">
+                    <span>ID</span>
+                    <span>Nome</span>
+                    <span>Empresa</span>
+                    <span>E-mail</span>
+                    <span>Tipo / Status</span>
+                    <span>Último login</span>
+                    <span>Ações</span>
+                </div>
+                {% for usuario in usuarios %}
+                <form class="premium-table-row premium-usuarios-row premium-form-row" action="/admin/usuario/{{ usuario[0] }}/atualizar" method="POST">
+                    <span>#{{ usuario[0] }}</span>
+                    <input type="text" name="nome" value="{{ usuario[1] }}" required>
+                    <input type="text" name="empresa" value="{{ usuario[2] or '' }}" placeholder="Empresa">
+                    <input type="email" name="email" value="{{ usuario[3] }}" required>
+                    <span class="dual-select-inline">
+                        <select name="tipo">
+                            <option value="admin" {% if usuario[4] == 'admin' %}selected{% endif %}>Admin</option>
+                            <option value="tecnico" {% if usuario[4] == 'tecnico' %}selected{% endif %}>Técnico</option>
+                            <option value="cliente" {% if usuario[4] == 'cliente' %}selected{% endif %}>Cliente</option>
+                        </select>
+                        <select name="status">
+                            <option value="ativo" {% if usuario[5] == 'ativo' %}selected{% endif %}>Ativo</option>
+                            <option value="inativo" {% if usuario[5] == 'inativo' %}selected{% endif %}>Inativo</option>
+                        </select>
+                    </span>
+                    <span>{{ usuario[6].strftime('%d/%m/%Y %H:%M') if usuario[6] else 'Nunca' }}</span>
+                    <span class="row-actions">
+                        <button type="submit">Salvar</button>
+                        <button type="submit" class="btn-excluir" formaction="/admin/usuario/{{ usuario[0] }}/excluir" formmethod="POST" onclick="return confirm('Excluir este usuário?')">Excluir</button>
+                    </span>
+                </form>
+                {% else %}
+                    <p class="empty-text">Nenhum usuário encontrado.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

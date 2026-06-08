@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Orçamentos - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'orcamentos' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Meus Orçamentos</p>
+                <h1>Meus Orçamentos</h1>
+            </div>
+            <a href="#novo-orcamento" class="portal-primary-btn compact-btn">Novo Orçamento</a>
+        </header>
+
+        <section class="portal-panel table-panel">
+            {% if orcamentos %}
+            <div class="portal-table-wrap">
+                <table class="portal-table full-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Descrição</th>
+                            <th>Status</th>
+                            <th>Valor</th>
+                            <th>Prazo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orcamento in orcamentos %}
+                        <tr>
+                            <td>#{{ orcamento[0] }}</td>
+                            <td>{{ orcamento[7] or orcamento[2] }}</td>
+                            <td><span class="status {{ orcamento[3]|lower|replace(' ', '-') }}">{{ orcamento[3] }}</span></td>
+                            <td>{% if orcamento[4] %}R$ {{ '%.2f'|format(orcamento[4]) }}{% else %}—{% endif %}</td>
+                            <td>{% if orcamento[5] %}{{ orcamento[5] }} dias{% else %}—{% endif %}</td>
+                            <td><a href="/cliente/orcamento/{{ orcamento[0] }}" class="table-link">Ver</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="portal-empty">Nenhum orçamento solicitado ainda.</p>
+            {% endif %}
+        </section>
+
+        <section class="portal-panel budget-form-card" id="novo-orcamento">
+            <h3>Novo orçamento</h3>
+            <form class="portal-form single-column" method="POST" action="/cliente/orcamento">
+                <div><label>Empresa</label><input type="text" name="empresa" value="{{ usuario[2] or '' }}" placeholder="Nome da empresa"></div>
+                <div><label>Nome</label><input type="text" name="nome" value="{{ usuario[1] or session['usuario_nome'] }}" required></div>
+                <div><label>E-mail</label><input type="email" name="email" value="{{ usuario[3] or '' }}" required></div>
+                <div><label>WhatsApp</label><input type="text" name="whatsapp" placeholder="(11) 99999-9999"></div>
+                <div><label>Tipo de serviço</label><select name="tipo_servico" required><option value="">Selecione</option><option>Consultoria em TI</option><option>Suporte Técnico</option><option>Infraestrutura</option><option>Segurança Digital</option><option>Automação</option><option>Dashboard / Sistema</option><option>Outro</option></select></div>
+                <div><label>Descrição</label><textarea name="descricao" placeholder="Conte com clareza o que sua empresa precisa." required></textarea></div>
+                <button type="submit" class="portal-primary-btn">Enviar orçamento</button>
+            </form>
+        </section>
+    </main>
+</section>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="site-body auth-layout-page">
+{% set active_page = 'login' %}
+<header class="site-header">
+    <a href="/" class="site-logo" aria-label="Página inicial ATN">
+        <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN Consultoria & Tecnologia">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Menu principal">
+        <a class="{{ 'active' if active_page == 'servicos' else '' }}" href="/servicos">Serviços</a>
+        <a class="{{ 'active' if active_page == 'solucoes' else '' }}" href="/suporte">Soluções</a>
+        <a class="{{ 'active' if active_page == 'contato' else '' }}" href="/contato">Contato</a>
+        <a class="{{ 'active' if active_page == 'login' else '' }}" href="/login">Login</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/orcamento" class="btn-header">Solicitar Orçamento <span>→</span></a>
+    </div>
+</header>
+
+<main class="auth-screen">
+    <section class="auth-panel signup-panel">
+        <a href="/" class="auth-logo"><img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN"></a>
+        <h1>Criar cadastro</h1>
+        <p>Preencha seus dados para acessar a área do cliente.</p>
+
+        {% if erro %}<div class="erro-login">{{ erro }}</div>{% endif %}
+        <div id="authAlert" class="auth-alert" style="display:none;"></div>
+
+        <form method="POST" class="auth-form" id="cadastroForm" novalidate data-validate="cadastro">
+            <label>Nome completo</label>
+            <input type="text" name="nome" placeholder="Nome completo" required>
+            <label>Empresa</label>
+            <input type="text" name="empresa" placeholder="Nome da empresa">
+            <label>E-mail</label>
+            <input type="email" name="email" placeholder="seu@email.com" required>
+            <label>Senha</label>
+            <div class="password-wrap">
+                <input type="password" name="senha" id="senha" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required minlength="8">
+                <button type="button" class="toggle-password" data-target="senha" data-state="hidden" aria-label="Mostrar senha"><span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="eye-icon eye-off" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/></svg></span></button>
+            </div>
+            <label>Confirmar senha</label>
+            <div class="password-wrap">
+                <input type="password" name="confirmar_senha" id="confirmar_senha" placeholder="Confirme a senha" autocomplete="new-password" required minlength="8">
+                <button type="button" class="toggle-password" data-target="confirmar_senha" data-state="hidden" aria-label="Mostrar senha"><span class="eye-icon eye-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="eye-icon eye-off" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/></svg></span></button>
+            </div>
+            <button type="submit" class="auth-submit">Cadastrar</button>
+        </form>
+
+        <p class="auth-register">Já tem conta? <a href="/login">Entrar</a></p>
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

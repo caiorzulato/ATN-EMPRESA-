@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Orçamento - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'orcamentos' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Meus Orçamentos / #{{ orcamento[0] }}</p>
+                <h1>Detalhes do Orçamento</h1>
+            </div>
+        </header>
+
+        <section class="portal-panel details-card">
+            <div class="detail-head-row">
+                <div>
+                    <span class="detail-label">Descrição</span>
+                    <h3>{{ orcamento[5] or 'Solicitação de orçamento' }}</h3>
+                </div>
+                <span class="status {{ orcamento[7]|lower|replace(' ', '-') }}">{{ orcamento[7] }}</span>
+            </div>
+            <div class="portal-detail-grid two-col-simple">
+                <div><span>Status</span><strong>{{ orcamento[7] }}</strong></div>
+                <div><span>Valor</span><strong>{% if orcamento[8] %}R$ {{ '%.2f'|format(orcamento[8]) }}{% else %}Em análise{% endif %}</strong></div>
+                <div><span>Prazo</span><strong>{% if orcamento[9] %}{{ orcamento[9] }} dias{% else %}Em análise{% endif %}</strong></div>
+                <div><span>Contato</span><strong>{{ orcamento[2] }}</strong></div>
+            </div>
+            <div class="detail-description-block"><h4>Observação</h4><p>{{ orcamento[10] or orcamento[6] }}</p></div>
+            <a href="/cliente/orcamento" class="portal-secondary-btn small-btn">Voltar</a>
+        </section>
+    </main>
+</section>
+</body>
+</html>

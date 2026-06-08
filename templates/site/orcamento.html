@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Orçamento - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="site-body page-clean contact-page">
+{% set active_page = 'orcamento' %}
+<header class="site-header">
+    <a href="/" class="site-logo" aria-label="Página inicial ATN">
+        <img src="{{ url_for('static', filename='img/logo-atn-site.png') }}" alt="ATN Consultoria & Tecnologia">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Menu principal">
+        <a class="{{ 'active' if active_page == 'servicos' else '' }}" href="/servicos">Serviços</a>
+        <a class="{{ 'active' if active_page == 'solucoes' else '' }}" href="/suporte">Soluções</a>
+        <a class="{{ 'active' if active_page == 'contato' else '' }}" href="/contato">Contato</a>
+        <a class="{{ 'active' if active_page == 'login' else '' }}" href="/login">Login</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/orcamento" class="btn-header">Solicitar Orçamento <span>→</span></a>
+    </div>
+</header>
+
+<main class="page-main contact-main">
+    <section class="page-title-block">
+        <h1>Solicitar Orçamento</h1>
+        <p>Conte o que sua empresa precisa e nossa equipe entrará em contato.</p>
+    </section>
+    <section class="contact-layout budget-center">
+        <div class="contact-card budget-card">
+            {% if sucesso %}<div class="sucesso-msg">Orçamento enviado com sucesso! Nossa equipe entrará em contato.</div>{% endif %}
+            <form class="contact-form" method="POST" action="/orcamento">
+                <input type="text" name="empresa" placeholder="Nome da empresa">
+                <input type="text" name="nome" placeholder="Seu nome" required>
+                <input type="email" name="email" placeholder="E-mail" required>
+                <input type="text" name="whatsapp" placeholder="WhatsApp">
+                <select name="tipo_servico" required>
+                    <option value="">Tipo de serviço</option>
+                    <option>Consultoria em TI</option>
+                    <option>Suporte Técnico</option>
+                    <option>Infraestrutura</option>
+                    <option>Segurança Digital</option>
+                    <option>Automação</option>
+                    <option>Outro</option>
+                </select>
+                <textarea name="descricao" placeholder="Descreva sua necessidade" required></textarea>
+                <button type="submit">Enviar orçamento</button>
+            </form>
+        </div>
+    </section>
+</main>
+<script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

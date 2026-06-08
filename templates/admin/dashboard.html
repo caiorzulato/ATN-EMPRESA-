@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'dashboard' %}
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+
+        <header class="admin-header-bar">
+            <div>
+                <div class="eyebrow">ATN Consultoria &amp; Tecnologia</div>
+                <h1>Visão Geral</h1>
+                <p>Resumo da operação em tempo real.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+
+        <section class="executive-command-center">
+            <article class="executive-main-card">
+                <span class="command-badge">Resumo do dia</span>
+                <h2>Prioridade inteligente da operação</h2>
+                <p>{{ prioridade_ia }}</p>
+                <div class="executive-actions">
+                    <a href="/admin/ia" class="portal-primary-btn">Analisar com IA</a>
+                    <a href="/admin/estoque" class="portal-secondary-btn">Ver estoque</a>
+                </div>
+            </article>
+
+            <article class="executive-mini-card">
+                <span>Chamados urgentes</span>
+                <strong>{{ chamados_urgentes }}</strong>
+                <small>Alta prioridade ou urgente</small>
+            </article>
+            <article class="executive-mini-card">
+                <span>Orçamentos pendentes</span>
+                <strong>{{ orcamentos_pendentes }}</strong>
+                <small>Em aberto ou análise</small>
+            </article>
+            <article class="executive-mini-card {% if estoque_baixo > 0 %}warning{% endif %}">
+                <span>Estoque baixo</span>
+                <strong>{{ estoque_baixo }}</strong>
+                <small>Produtos com 5 ou menos</small>
+            </article>
+        </section>
+
+        <section class="stats-row">
+            <article class="mini-stat-card">
+                <span>Total de operações</span>
+                <strong>{{ total_chamados + total_orcamentos }}</strong>
+                <small>Chamados + orçamentos</small>
+            </article>
+            <article class="mini-stat-card">
+                <span>Clientes Ativos</span>
+                <strong>{{ total_clientes }}</strong>
+                <small>Contas tipo cliente</small>
+            </article>
+            <article class="mini-stat-card">
+                <span>Orçamentos</span>
+                <strong>{{ total_orcamentos }}</strong>
+                <small>Total registrado</small>
+            </article>
+            <article class="mini-stat-card">
+                <span>Saldo financeiro</span>
+                <strong>R$ {{ '%.2f'|format(saldo|float) }}</strong>
+                <small>Entradas - saídas</small>
+            </article>
+        </section>
+
+        <section class="dashboard-grid-main">
+            <article class="admin-surface admin-surface-large">
+                <h3>Chamados por status</h3>
+                {% if chamados_status %}
+                    <canvas id="graficoChamadosStatus"></canvas>
+                {% else %}
+                    <p class="empty-text">Nenhum chamado para gerar gráfico.</p>
+                {% endif %}
+            </article>
+
+            <article class="admin-surface admin-surface-side">
+                <h3>Atividades Recentes</h3>
+                <div class="activity-list">
+                    {% if chamados_recentes %}
+                        {% for chamado in chamados_recentes %}
+                            <div class="activity-item">
+                                <span class="activity-dot"></span>
+                                <div>
+                                    <strong>{{ chamado[2] }}</strong>
+                                    <small>{{ chamado[4] }} • {{ chamado[5].strftime('%d/%m/%Y %H:%M') if chamado[5] else '' }}</small>
+                                </div>
+                                <a href="/admin/chamados">Ver</a>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="empty-text">Nenhuma atividade recente.</p>
+                    {% endif %}
+                </div>
+            </article>
+        </section>
+
+        <section class="dashboard-bottom-grid">
+            <article class="admin-surface">
+                <h3>SLA na prática</h3>
+                <div class="kpi-inline-grid">
+                    <div class="kpi-inline-item"><span>Taxa de abertura</span><strong>{{ chamados_abertos }}</strong></div>
+                    <div class="kpi-inline-item"><span>Clientes ativos</span><strong>{{ total_clientes }}</strong></div>
+                    <div class="kpi-inline-item"><span>Tempo médio</span><strong>2h 15m</strong></div>
+                    <div class="kpi-inline-item"><span>Satisfação</span><strong>4.7/5</strong></div>
+                </div>
+            </article>
+
+            <article class="admin-surface">
+                <h3>Distribuição de serviços</h3>
+                {% if orcamentos_servico %}
+                    <canvas id="graficoOrcamentosServico"></canvas>
+                {% else %}
+                    <p class="empty-text">Nenhum orçamento para gerar gráfico.</p>
+                {% endif %}
+            </article>
+        </section>
+    </main>
+</section>
+
+<script>
+const chamadosStatus = {{ chamados_status|tojson }};
+const orcamentosServico = {{ orcamentos_servico|tojson }};
+
+if (document.getElementById('graficoChamadosStatus')) {
+    new Chart(document.getElementById('graficoChamadosStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: chamadosStatus.map(item => item[0]),
+            datasets: [{
+                data: chamadosStatus.map(item => item[1]),
+                backgroundColor: ['#2f7cff','#7eb4ff','#f6c454','#52c88a','#ef656d'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: '#4d628d', font: { family: 'Montserrat', weight: 700 } } }
+            }
+        }
+    });
+}
+
+if (document.getElementById('graficoOrcamentosServico')) {
+    new Chart(document.getElementById('graficoOrcamentosServico'), {
+        type: 'bar',
+        data: {
+            labels: orcamentosServico.map(item => item[0] || 'Não informado'),
+            datasets: [{
+                data: orcamentosServico.map(item => item[1]),
+                backgroundColor: '#2f7cff',
+                borderRadius: 14,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#60759a', font: { family: 'Montserrat' } } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: '#60759a' }, grid: { color: 'rgba(10,27,69,0.08)' } }
+            }
+        }
+    });
+}
+</script>
+</body>
+</html>

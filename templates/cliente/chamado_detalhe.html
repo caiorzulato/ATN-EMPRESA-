@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Chamado - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'chamados' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Meus Chamados / #{{ chamado[0] }}</p>
+                <h1>Detalhes do Chamado</h1>
+            </div>
+        </header>
+
+        <section class="portal-panel details-card">
+            <div class="detail-head-row">
+                <div>
+                    <span class="detail-label">Título</span>
+                    <h3>{{ chamado[1] }}</h3>
+                </div>
+                <span class="status {{ chamado[4]|lower|replace(' ', '-') }}">{{ chamado[4] }}</span>
+            </div>
+
+            <div class="portal-detail-grid two-col-simple">
+                <div><span>Categoria</span><strong>{{ chamado[2] }}</strong></div>
+                <div><span>Prioridade</span><strong class="priority priority-{{ chamado[3]|lower|replace('á','a')|replace('é','e')|replace('ê','e') }}">{{ chamado[3] }}</strong></div>
+                <div><span>Abertura</span><strong>{{ chamado[5].strftime('%d/%m/%Y %H:%M') if chamado[5] else '' }}</strong></div>
+                <div><span>WhatsApp</span><strong>{{ chamado[9] or 'Não informado' }}</strong></div>
+                    <div><span>Anexo</span><strong>{% if chamado[10] %}<a href="/uploads/chamados/{{ chamado[10] }}" target="_blank">Abrir anexo</a>{% else %}Sem anexo{% endif %}</strong></div>
+            </div>
+
+            <div class="detail-description-block">
+                <h4>Descrição</h4>
+                <p>{{ chamado[8] }}</p>
+            </div>
+
+            <div class="detail-response-block">
+                <div class="response-title-row">
+                    <h4>Resposta da ATN</h4>
+                    <small>{{ chamado[6].strftime('%d/%m/%Y %H:%M') if chamado[6] else '' }}</small>
+                </div>
+                <p>{{ chamado[7] or 'Nossa equipe ainda não respondeu esse chamado.' }}</p>
+            </div>
+
+            <a href="/cliente/chamados" class="portal-secondary-btn small-btn">Voltar</a>
+        </section>
+    </main>
+</section>
+</body>
+</html>

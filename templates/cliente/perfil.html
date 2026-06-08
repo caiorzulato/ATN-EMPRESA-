@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'perfil' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        {% include 'cliente/_flash.html' %}
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Meu Perfil</p>
+                <h1>Meu Perfil</h1>
+            </div>
+        </header>
+
+        <section class="profile-three-columns">
+            <article class="portal-panel">
+                <h3>Dados pessoais</h3>
+                <form class="portal-form single-column" method="POST" action="/cliente/perfil">
+                    <input type="hidden" name="form_type" value="dados">
+                    <div><label>Nome</label><input type="text" name="nome" value="{{ usuario[1] }}" required></div>
+                    <div><label>Empresa</label><input type="text" name="empresa" value="{{ usuario[2] or '' }}"></div>
+                    <div><label>E-mail</label><input type="email" name="email" value="{{ usuario[3] }}" required></div>
+                    <div><label>Telefone</label><input type="text" name="telefone" value=""></div>
+                    <button type="submit" class="portal-secondary-btn">Editar dados</button>
+                </form>
+            </article>
+
+            <article class="portal-panel">
+                <h3>Segurança</h3>
+                <form class="portal-form single-column" method="POST" action="/cliente/perfil">
+                    <input type="hidden" name="form_type" value="senha">
+                    <input type="hidden" name="nome" value="{{ usuario[1] }}">
+                    <input type="hidden" name="empresa" value="{{ usuario[2] or '' }}">
+                    <input type="hidden" name="email" value="{{ usuario[3] }}">
+                    <div><label>Alterar senha</label><input type="text" value="" style="display:none"></div>
+                    <div><label>Senha atual</label><input type="password" name="senha_atual" required></div>
+                    <div><label>Nova senha</label><input type="password" name="senha" required minlength="8"></div>
+                    <div><label>Confirmar nova senha</label><input type="password" name="confirmar_senha" required minlength="8"></div>
+                    <button type="submit" class="portal-primary-btn">Salvar nova senha</button>
+                </form>
+            </article>
+
+            <article class="portal-panel profile-summary">
+                <h3>Informações da conta</h3>
+                <div class="summary-list">
+                    <div><span>Tipo de conta</span><strong>{{ usuario[4]|capitalize }}</strong></div>
+                    <div><span>Último acesso</span><strong>{{ usuario[6].strftime('%d/%m/%Y %H:%M') if usuario[6] else 'Primeiro acesso' }}</strong></div>
+                    <div><span>Membro desde</span><strong>{{ usuario[7].strftime('%d/%m/%Y') if usuario[7] else '' }}</strong></div>
+                </div>
+            </article>
+        </section>
+    </main>
+</section>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Chamado - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'chamados' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Chamados</div>
+                <h1>Novo Chamado</h1>
+                <p>Abra um chamado administrativo para um cliente.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+        <section class="admin-surface form-surface">
+            <form class="stacked-admin-form" method="POST">
+                <label>Cliente</label>
+                <select name="usuario_id" required>
+                    <option value="">Selecione um cliente</option>
+                    {% for cliente in clientes %}
+                    <option value="{{ cliente[0] }}">{{ cliente[1] }}{% if cliente[2] %} - {{ cliente[2] }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                <label>Título</label>
+                <input type="text" name="titulo" placeholder="Ex: Impressora sem rede" required>
+                <label>Categoria</label>
+                <select name="categoria" required>
+                    <option value="">Selecione</option>
+                    <option>Suporte Técnico</option>
+                    <option>Rede / Internet</option>
+                    <option>Sistema</option>
+                    <option>Equipamento</option>
+                    <option>Segurança</option>
+                    <option>Outro</option>
+                </select>
+                <label>Prioridade</label>
+                <select name="prioridade">
+                    <option>Média</option>
+                    <option>Baixa</option>
+                    <option>Alta</option>
+                    <option>Urgente</option>
+                </select>
+                <label>WhatsApp / Telefone</label>
+                <input type="text" name="whatsapp" placeholder="(11) 99999-9999">
+                <label>Descrição</label>
+                <textarea name="descricao" placeholder="Descreva a ocorrência" required></textarea>
+                <div class="action-row-end">
+                    <a href="/admin/chamados" class="portal-secondary-btn">Cancelar</a>
+                    <button type="submit">Criar chamado</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</section>
+</body>
+</html>

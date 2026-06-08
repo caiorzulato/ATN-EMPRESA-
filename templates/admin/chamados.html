@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chamados - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'chamados' %}
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">ATN</div>
+                <h1>Chamados</h1>
+                <p>Gerencie os chamados de suporte da empresa.</p>
+            </div>
+            <div class="header-toolbar">
+                <form class="mini-filter-form" method="GET" action="/admin/chamados">
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="">Todos</option>
+                        <option value="Aberto" {% if request.args.get('status') == 'Aberto' %}selected{% endif %}>Aberto</option>
+                        <option value="Em andamento" {% if request.args.get('status') == 'Em andamento' %}selected{% endif %}>Em andamento</option>
+                        <option value="Finalizado" {% if request.args.get('status') == 'Finalizado' %}selected{% endif %}>Finalizado</option>
+                    </select>
+                </form>
+                <a href="/admin/chamados/exportar" class="tool-btn">Exportar</a>
+                <a href="/admin/chamados/novo" class="tool-btn primary">Novo chamado</a>
+            </div>
+        </header>
+
+        <section class="admin-surface table-surface">
+            <div class="premium-table premium-chamados-table">
+                <div class="premium-table-head premium-chamados-head">
+                    <span>ID</span>
+                    <span>Título</span>
+                    <span>Cliente</span>
+                    <span>Status</span>
+                    <span>Prioridade</span>
+                    <span>Abertura</span>
+                    <span>Ações</span>
+                </div>
+                {% for chamado in chamados %}
+                    <div class="premium-table-row premium-chamados-row">
+                        <span>#{{ chamado[0] }}</span>
+                        <span>{{ chamado[2] }}</span>
+                        <span>{{ chamado[1] }}</span>
+                        <span><small class="tag {{ chamado[5]|lower|replace(' ', '-') }}">{{ chamado[5] }}</small></span>
+                        <span><small class="tag priority-{{ chamado[4]|lower|replace('á','a')|replace('é','e') }}">{{ chamado[4] }}</small></span>
+                        <span>{{ chamado[6].strftime('%d/%m/%Y %H:%M') if chamado[6] else '' }}</span>
+                        <span><a class="mini-link" href="#bloco-{{ chamado[0] }}">Ver</a></span>
+                    </div>
+                    <div class="premium-detail-block" id="bloco-{{ chamado[0] }}">
+                        <div class="premium-detail-grid">
+                            <div>
+                                <strong>Categoria</strong>
+                                <p>{{ chamado[3] }}</p>
+                            </div>
+                            <div>
+                                <strong>WhatsApp</strong>
+                                <p>{{ chamado[9] or 'Não informado' }}</p>
+                            </div>
+                            <div>
+                                <strong>Última atualização</strong>
+                                <p>{{ chamado[10].strftime('%d/%m/%Y %H:%M') if chamado[10] else 'Sem atualização' }}</p>
+                            </div>
+                            <div>
+                                <strong>Anexo</strong>
+                                <p>{% if chamado[11] %}<a class="mini-link" href="/uploads/chamados/{{ chamado[11] }}" target="_blank">Abrir anexo</a>{% else %}Sem anexo{% endif %}</p>
+                            </div>
+                        </div>
+                        <p class="detail-description"><strong>Descrição:</strong> {{ chamado[7] }}</p>
+                        {% if chamado[8] %}<p class="detail-description"><strong>Resposta atual:</strong> {{ chamado[8] }}</p>{% endif %}
+                        <form class="inline-admin-form" method="POST" action="/admin/chamado/{{ chamado[0] }}/status">
+                            <select name="status">
+                                <option {% if chamado[5] == 'Aberto' %}selected{% endif %}>Aberto</option>
+                                <option {% if chamado[5] == 'Em andamento' %}selected{% endif %}>Em andamento</option>
+                                <option {% if chamado[5] == 'Finalizado' %}selected{% endif %}>Finalizado</option>
+                            </select>
+                            <input type="text" name="resposta" placeholder="Escreva uma resposta rápida">
+                            <button type="submit">Salvar</button>
+                            <button type="submit" class="btn-excluir" form="excluir-chamado-{{ chamado[0] }}" onclick="return confirm('Tem certeza que deseja excluir este chamado?')">Excluir</button>
+                        </form>
+                        <form id="excluir-chamado-{{ chamado[0] }}" action="/admin/chamado/{{ chamado[0] }}/excluir" method="POST" style="display:none;"></form>
+                    </div>
+                {% else %}
+                    <p class="empty-text">Nenhum chamado encontrado.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

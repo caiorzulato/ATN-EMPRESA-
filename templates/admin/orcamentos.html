@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamentos - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'orcamentos' %}
+    {% include 'admin/_sidebar.html' %}
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+        <header class="admin-header-bar slim-header">
+            <div>
+                <div class="eyebrow">Orçamentos</div>
+                <h1>Orçamentos</h1>
+                <p>Gerencie os orçamentos solicitados e propostas enviadas.</p>
+            </div>
+            <div class="header-toolbar">
+                <form class="mini-filter-form" method="GET" action="/admin/orcamentos">
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="">Todos</option>
+                        <option value="Novo" {% if request.args.get('status') == 'Novo' %}selected{% endif %}>Novo</option>
+                        <option value="Em análise" {% if request.args.get('status') == 'Em análise' %}selected{% endif %}>Em análise</option>
+                        <option value="Aprovado" {% if request.args.get('status') == 'Aprovado' %}selected{% endif %}>Aprovado</option>
+                        <option value="Recusado" {% if request.args.get('status') == 'Recusado' %}selected{% endif %}>Recusado</option>
+                    </select>
+                </form>
+                <a href="/admin/orcamentos/exportar" class="tool-btn">Exportar</a>
+                <a href="/admin/orcamentos/novo" class="tool-btn primary">Novo orçamento</a>
+            </div>
+        </header>
+
+        <section class="admin-surface table-surface">
+            <div class="premium-table premium-orcamentos-table">
+                <div class="premium-table-head premium-orcamentos-head">
+                    <span>#</span>
+                    <span>Cliente</span>
+                    <span>Título</span>
+                    <span>Valor</span>
+                    <span>Status</span>
+                    <span>Validade</span>
+                    <span>Ações</span>
+                </div>
+                {% for orcamento in orcamentos %}
+                <div class="premium-table-row premium-orcamentos-row">
+                    <span>#{{ orcamento[0] }}</span>
+                    <span>{{ orcamento[1] or orcamento[2] }}</span>
+                    <span>{{ orcamento[5] }}</span>
+                    <span>{% if orcamento[8] %}R$ {{ '%.2f'|format(orcamento[8]|float) }}{% else %}A definir{% endif %}</span>
+                    <span><small class="tag {{ orcamento[6]|lower|replace(' ', '-') }}">{{ orcamento[6] }}</small></span>
+                    <span>{{ orcamento[7].strftime('%d/%m/%Y') if orcamento[7] else '' }}</span>
+                    <span><a class="mini-link" href="/admin/orcamento/{{ orcamento[0] }}">Ver</a></span>
+                </div>
+                {% else %}
+                    <p class="empty-text">Nenhum orçamento encontrado.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

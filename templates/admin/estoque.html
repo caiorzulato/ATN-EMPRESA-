@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Inteligente - Admin ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="admin-layout premium-admin-layout">
+    {% set active_page = 'estoque' %}
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="admin-main">
+        {% include 'admin/_flash.html' %}
+
+        <header class="admin-header-bar estoque-hero-admin">
+            <div>
+                <div class="eyebrow">Estoque Inteligente</div>
+                <h1>Controle de Estoque</h1>
+                <p>Gestão de produtos, alerta de baixa quantidade e valor estimado parado no estoque.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="header-icon" href="/admin/ia" title="Perguntar para IA">⌕</a>
+                <a class="header-icon" href="{{ request.path }}" title="Atualizar página">⟳</a>
+                <a class="header-user" href="/admin/configuracoes" title="Configurações da conta">
+                    <div class="header-avatar">{{ session['usuario_nome'][0]|upper }}</div>
+                    <div>
+                        <strong>{{ session['usuario_nome'] }}</strong>
+                        <span>Administrador</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <section class="estoque-smart-grid">
+            <article class="estoque-smart-card">
+                <span>Produtos cadastrados</span>
+                <strong>{{ total_produtos }}</strong>
+                <small>Itens diferentes no sistema</small>
+            </article>
+            <article class="estoque-smart-card">
+                <span>Unidades em estoque</span>
+                <strong>{{ total_unidades }}</strong>
+                <small>Soma das quantidades</small>
+            </article>
+            <article class="estoque-smart-card">
+                <span>Valor estimado</span>
+                <strong>R$ {{ '%.2f'|format(total_valor) }}</strong>
+                <small>Quantidade × preço</small>
+            </article>
+            <article class="estoque-smart-card {% if estoque_critico > 0 %}danger{% endif %}">
+                <span>Alertas críticos</span>
+                <strong>{{ estoque_critico }}</strong>
+                <small>Produtos com 2 ou menos</small>
+            </article>
+        </section>
+
+        <section class="estoque-competition-grid">
+            <article class="admin-surface form-surface estoque-premium-form">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Cadastrar produto</h3>
+                        <p>Adicione itens usados na operação da ATN.</p>
+                    </div>
+                </div>
+                <form class="inline-admin-form estoque-inline smart-stock-form" action="/admin/estoque/adicionar" method="POST">
+                    <div>
+                        <label>Produto</label>
+                        <input type="text" name="nome" placeholder="Ex: Cabo de rede Cat6" required>
+                    </div>
+                    <div>
+                        <label>Categoria</label>
+                        <input type="text" name="categoria" placeholder="Ex: Infraestrutura" required>
+                    </div>
+                    <div>
+                        <label>Quantidade</label>
+                        <input type="number" name="quantidade" min="0" placeholder="0" required>
+                    </div>
+                    <div>
+                        <label>Preço unitário</label>
+                        <input type="number" step="0.01" name="preco" min="0" placeholder="0,00" required>
+                    </div>
+                    <button type="submit">Adicionar produto</button>
+                </form>
+            </article>
+
+            <article class="admin-surface estoque-alert-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Alertas do estoque</h3>
+                        <p>Itens com risco de faltar na operação.</p>
+                    </div>
+                </div>
+
+                {% if produtos_alerta %}
+                    <div class="stock-alert-list">
+                        {% for item in produtos_alerta %}
+                        <div class="stock-alert-item">
+                            <div>
+                                <strong>{{ item[1] }}</strong>
+                                <span>{{ item[2] }}</span>
+                            </div>
+                            <small class="{% if item[3] <= 2 %}critical{% else %}warning{% endif %}">
+                                {{ item[3] }} un.
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="stock-ok-box">
+                        <strong>Estoque saudável</strong>
+                        <p>Nenhum produto em baixa quantidade no momento.</p>
+                    </div>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="admin-surface table-surface smart-stock-table-card">
+            <div class="panel-heading">
+                <div>
+                    <h3>Produtos cadastrados</h3>
+                    <p>Status automático baseado na quantidade disponível.</p>
+                </div>
+            </div>
+
+            <div class="premium-table premium-estoque-table smart-stock-table">
+                <div class="premium-table-head premium-estoque-head">
+                    <span>ID</span>
+                    <span>Produto</span>
+                    <span>Categoria</span>
+                    <span>Qtd.</span>
+                    <span>Status</span>
+                    <span>Preço</span>
+                    <span>Total</span>
+                    <span>Ações</span>
+                </div>
+
+                {% for produto in produtos %}
+                <form class="premium-table-row premium-estoque-row premium-form-row" action="/admin/estoque/{{ produto[0] }}/editar" method="POST">
+                    <span>#{{ produto[0] }}</span>
+                    <input type="text" name="nome" value="{{ produto[1] }}" required>
+                    <input type="text" name="categoria" value="{{ produto[2] }}" required>
+                    <input type="number" name="quantidade" min="0" value="{{ produto[3] }}" required>
+
+                    {% if produto[3] <= 2 %}
+                        <span class="stock-status critical">Crítico</span>
+                    {% elif produto[3] <= 5 %}
+                        <span class="stock-status warning">Baixo</span>
+                    {% else %}
+                        <span class="stock-status ok">OK</span>
+                    {% endif %}
+
+                    <input type="number" step="0.01" name="preco" min="0" value="{{ produto[4] }}" required>
+                    <span class="stock-total">R$ {{ '%.2f'|format((produto[3] or 0) * (produto[4] or 0)) }}</span>
+                    <span class="row-actions">
+                        <button type="submit">Salvar</button>
+                        <button type="submit" class="btn-excluir" formaction="/admin/estoque/{{ produto[0] }}/excluir" formmethod="POST" onclick="return confirm('Excluir este produto?')">Excluir</button>
+                    </span>
+                </form>
+                {% else %}
+                    <div class="empty-stock-state">
+                        <strong>Nenhum produto cadastrado</strong>
+                        <p>Cadastre produtos para mostrar o controle de estoque inteligente na apresentação.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="admin-surface presentation-box">
+            <div>
+                <span class="presentation-badge">Para apresentação</span>
+                <h3>Diferencial competitivo da ATN</h3>
+                <p>O estoque não é uma tela isolada: ele conversa com chamados, orçamento, financeiro e IA. Isso deixa o projeto mais completo que um sistema apenas de cadastro de produto.</p>
+            </div>
+            <a href="/admin/ia" class="portal-primary-btn">Gerar análise com IA</a>
+        </section>
+    </main>
+</section>
+</body>
+</html>

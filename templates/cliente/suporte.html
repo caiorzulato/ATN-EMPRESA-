@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Suporte - ATN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<section class="client-layout portal-canvas">
+    {% set active_page = 'suporte' %}
+    {% include 'cliente/_sidebar.html' %}
+    <main class="client-main portal-main">
+        <header class="portal-subhead">
+            <div>
+                <p class="portal-breadcrumb">Início / Central de Suporte</p>
+                <h1>Central de Suporte</h1>
+            </div>
+        </header>
+
+        <section class="support-grid-premium">
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">⌘</div><strong>Suporte Técnico</strong><span>Problemas com hardware, software e sistemas.</span></a>
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">◉</div><strong>Rede / Internet</strong><span>Problemas de conexão, Wi‑Fi e cabeamento.</span></a>
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">⎘</div><strong>Sistemas</strong><span>Dúvidas e erros em sistemas da empresa.</span></a>
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">⌁</div><strong>Equipamentos</strong><span>Manutenção e troca de equipamentos.</span></a>
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">◈</div><strong>Segurança</strong><span>Antivírus, firewall e proteção de dados.</span></a>
+            <a class="support-box" href="/abrir-chamado"><div class="support-icon">⬚</div><strong>Outros</strong><span>Outro assunto e solicitações gerais.</span></a>
+        </section>
+    </main>
+</section>
+</body>
+</html>

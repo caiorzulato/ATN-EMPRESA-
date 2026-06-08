@@ -1,9 +1,15 @@
 import os
+import re
+import logging
+from logging.handlers import RotatingFileHandler
+from dotenv import load_dotenv
 
 from flask import Flask, render_template, request, redirect, session, flash, jsonify, Response, send_from_directory
 from flask_mysqldb import MySQL
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+
+load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'atn_sistema_2026')
@@ -22,6 +28,33 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 SCHEMA_READY = False
 
+
+
+
+def validar_email(email):
+    return bool(email and re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email))
+
+
+def texto_obrigatorio(valor, minimo=2):
+    return bool(valor and len(valor.strip()) >= minimo)
+
+
+@app.errorhandler(404)
+def pagina_nao_encontrada(erro):
+    logger.warning("Página não encontrada: %s", request.path)
+    return render_template('site/index.html'), 404
+
+
+@app.errorhandler(500)
+def erro_interno(erro):
+    logger.exception("Erro interno na rota %s", request.path)
+    return "Ocorreu um erro interno. Verifique os logs do sistema.", 500
+
+
+@app.errorhandler(413)
+def arquivo_muito_grande(erro):
+    flash('Arquivo muito grande. Envie um arquivo menor.', 'erro')
+    return redirect(request.referrer or '/')
 
 
 def arquivo_permitido(nome):
@@ -250,7 +283,7 @@ def contato():
         assunto = request.form.get('assunto', '').strip()
         mensagem = request.form.get('mensagem', '').strip()
 
-        if not nome or not email or not mensagem:
+        if not texto_obrigatorio(nome) or not validar_email(email) or not texto_obrigatorio(mensagem, 5):
             flash('Preencha nome, e-mail e mensagem para enviar o contato.', 'erro')
             return redirect('/contato')
 
@@ -262,6 +295,7 @@ def contato():
         mysql.connection.commit()
         cur.close()
 
+        logger.info('Contato recebido pelo site: %s <%s>', nome, email)
         flash('Mensagem enviada com sucesso! A equipe ATN retornará em breve.', 'sucesso')
         return redirect('/contato')
 
@@ -1244,7 +1278,7 @@ def admin_novo_cliente():
         email = request.form.get('email', '').strip().lower()
         senha = request.form.get('senha', '').strip()
 
-        if not nome or not email or len(senha) < 8:
+        if not texto_obrigatorio(nome) or not validar_email(email) or len(senha) < 8:
             flash('Informe nome, e-mail e senha com no mínimo 8 caracteres.', 'erro')
             return redirect('/admin/clientes/novo')
 
@@ -1283,7 +1317,7 @@ def admin_novo_chamado():
         descricao = request.form.get('descricao', '').strip()
         whatsapp = request.form.get('whatsapp', '').strip()
 
-        if not usuario_id or not titulo or not categoria or not descricao:
+        if not usuario_id or not texto_obrigatorio(titulo) or not texto_obrigatorio(categoria) or not texto_obrigatorio(descricao, 5):
             flash('Preencha cliente, título, categoria e descrição.', 'erro')
             return redirect('/admin/chamados/novo')
 

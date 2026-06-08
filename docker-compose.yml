@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    container_name: atn_web
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    volumes:
+      - ./static/uploads/chamados:/app/static/uploads/chamados
+
+  db:
+    image: mysql:8.0
+    container_name: atn_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-admin}
+      MYSQL_DATABASE: ${MYSQL_DB:-atn}
+    ports:
+      - "3306:3306"
+    volumes:
+      - atn_mysql_data:/var/lib/mysql
+      - ./sql/atn_schema_completo.sql:/docker-entrypoint-initdb.d/atn_schema_completo.sql:ro
+
+volumes:
+  atn_mysql_data:

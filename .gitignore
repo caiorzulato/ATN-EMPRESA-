@@ -5,3 +5,17 @@ venv/
 .venv/
 instance/
 .DS_Store
+# Python
+*.py[cod]
+# Ambiente e segredos
+.env.local
+# Logs
+logs/
+*.log
+# Uploads de usuários
+static/uploads/chamados/*
+!static/uploads/chamados/.gitkeep
+# Sistema operacional / IDE
+Thumbs.db
+.vscode/
+.idea/
